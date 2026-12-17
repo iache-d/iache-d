@@ -24,6 +24,9 @@ plasma produce sobre los electrodos. Mi trabajo apunta a:
 - Evaluar bobinas HTS como blindaje magnético para desviar el flujo iónico.
 - Estimar el impacto de ese blindaje en la duración de vida del propulsor.
 
+🪧 Presentado como póster en el **XXV Simposio Chileno de Física (SOCHIFI 2026)**, Santiago,
+noviembre de 2026 · [ver póster](https://github.com/iache-d/AF-MPD/tree/main/Poster)
+
 📂 Repositorio: [**AF-MPD**](https://github.com/iache-d/AF-MPD) *(en desarrollo activo)*
 
 ---
@@ -57,6 +60,7 @@ especializarme prematuramente en un solo dominio.
 | Proyecto | Descripción | Estado |
 |---|---|---|
 | [**AF-MPD**](https://github.com/iache-d/AF-MPD) | Modelo de erosión iónica y blindaje magnético con bobinas HTS en propulsores magnetoplasmadinámicos. Investigación en curso. | 🔬 En desarrollo |
+| [**guia-graficos**](https://github.com/iache-d/guia-graficos) | Guía de buenas prácticas para gráficos de calidad de publicación con matplotlib: tamaño final, tipografía, mapas de color perceptualmente uniformes y reproducibilidad. Licencia CC BY 4.0. | 📘 Publicada |
 | [**cecfa-web**](https://github.com/iache-d/cecfa-web) | Sitio web para el CECFA, asociación estudiantil de la que formo parte. | 🌐 Activo |
 | [**malla-interactiva-icf**](https://github.com/iache-d/malla-interactiva-icf) | Malla curricular interactiva de Ingeniería Civil Física. Descontinuada: otro estudiante desarrolló una herramienta más completa, que cubre todas las carreras y agrega más funciones. | 📦 Archivado |
 
@@ -123,6 +127,9 @@ My work aims to:
 - Evaluate HTS coils as magnetic shielding to deflect ion flux.
 - Estimate the resulting impact on thruster lifetime.
 
+🪧 Presented as a poster at the **XXV Chilean Physics Symposium (SOCHIFI 2026)**, Santiago,
+November 2026 · [see poster](https://github.com/iache-d/AF-MPD/tree/main/Poster)
+
 📂 Repository: [**AF-MPD**](https://github.com/iache-d/AF-MPD) *(active development)*
 
 ### 🧭 Interests
@@ -150,6 +157,7 @@ prematurely in a single one.
 | Project | Description | Status |
 |---|---|---|
 | [**AF-MPD**](https://github.com/iache-d/AF-MPD) | Ion erosion model and HTS-coil magnetic shielding for magnetoplasmadynamic thrusters. Ongoing research. | 🔬 In progress |
+| [**guia-graficos**](https://github.com/iache-d/guia-graficos) | Guidelines for publication-quality figures with matplotlib (in Spanish): final size, typography, perceptually uniform colour maps and reproducibility. CC BY 4.0. | 📘 Published |
 | [**cecfa-web**](https://github.com/iache-d/cecfa-web) | Website for CECFA, a student association I am part of. | 🌐 Active |
 | [**malla-interactiva-icf**](https://github.com/iache-d/malla-interactiva-icf) | Interactive curriculum map for Engineering Physics. Discontinued: another student built a more complete tool covering every degree programme, with additional features. | 📦 Archived |
 
