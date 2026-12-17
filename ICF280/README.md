@@ -5,7 +5,9 @@ Complejos)**, segundo semestre de 2026. Cada unidad incluye el código, las figu
 descripción del problema y de los resultados.
 
 **Dependencias:** `numpy`, `scipy`, `matplotlib`, `h5py` (ver `requirements.txt` en la raíz del
-repositorio).
+repositorio). Las simulaciones de elementos finitos usan además
+[FEniCSx](https://fenicsproject.org) (`dolfinx` 0.10 o posterior) y `pyvista`, que se instalan
+con conda: `conda install -c conda-forge fenics-dolfinx pyvista`.
 
 ---
 
@@ -46,3 +48,68 @@ reintegra la ecuación con un solver implícito independiente (Radau) y se compa
 
 La diferencia de varios órdenes de magnitud identifica sin ambigüedad el $\mu$ de cada archivo,
 independientemente de lo que declare su metadata.
+
+---
+
+## Laboratorio 3 — Elementos finitos con FEniCSx: Poisson y onda térmica en el suelo
+
+Primeros problemas con elementos finitos, siempre contra una solución exacta para medir el error.
+
+| Archivo | Contenido |
+|---|---|
+| [`lab03_poisson.py`](./Laboratorio_3/lab03_poisson.py) | Poisson en el cuadrado unitario con solución exacta cuadrática |
+| [`lab03_calor.py`](./Laboratorio_3/lab03_calor.py) | Esquema $\beta$ para la ecuación del calor, con cinco verificaciones de respuesta exacta conocida |
+| [`lab03_suelo.py`](./Laboratorio_3/lab03_suelo.py) | Onda térmica diaria en el suelo, con estudio de convergencia y del transiente |
+
+Cada script se ejecuta con `python <archivo>.py` y escribe sus figuras en `figuras/`.
+
+### Poisson con solución exacta
+
+$$
+-\nabla^2 u = -6 \quad \text{en } [0,1]^2, \qquad u = 1 + x^2 + 2y^2 \quad \text{en el borde}
+$$
+
+Con elementos P1 sobre una malla uniforme, el error $L^2$ baja como $O(h^2)$, mientras que en
+los vértices la solución discreta coincide con la exacta hasta el redondeo. Ese error de
+redondeo crece al refinar, en promedio un factor 4 por cada duplicación de $N$, porque el número
+de condición de la matriz de rigidez va como $h^{-2}$.
+
+![Convergencia del error L2 y del error en los vértices para Poisson](./Laboratorio_3/figuras/lab03_convergencia.png)
+
+![Solución de Poisson sobre la malla y como superficie](./Laboratorio_3/figuras/lab03_solucion.png)
+
+### Onda térmica diaria en el suelo
+
+$$
+\rho c \frac{\partial T}{\partial t} = \nabla \cdot (k \nabla T), \qquad
+T(t, 0) = T_R + T_A \sin(\omega t), \qquad \frac{\partial T}{\partial y}\bigg|_{y = D} = 0
+$$
+
+con $k = 2.3$ W/(m K), $\rho = 1500$ kg/m³, $c = 1600$ J/(kg K), un período de 24 h y un dominio
+de $D = 1.5$ m. La onda se amortigua en una profundidad característica $d = 16.2$ cm, así que al
+fondo llega apenas el 0.01 % de la amplitud de superficie. El problema se resuelve en 1D con
+Crank–Nicolson ($\beta = 1/2$) y se compara con la solución exacta del medio semi-infinito:
+
+$$
+T(t, y) = T_R + T_A e^{-a y} \sin(\omega t - a y), \qquad a = \sqrt{\frac{\omega \rho c}{2k}}
+$$
+
+![Perfiles de temperatura del día 3 comparados con la solución exacta](./Laboratorio_3/figuras/lab03_suelo_perfiles.png)
+
+**Convergencia.** Partiendo de la solución exacta, el error es de orden 2 en $\Delta z$ y en
+$\Delta t$. En el estudio temporal el número de Fourier llega a $s = 1413$, muy por encima del
+límite $s \le 1/2$ de FTCS: ninguna de esas corridas sería estable con un esquema explícito. Con
+la malla más fina, el error deja de bajar en $2.9 \times 10^{-4}$ °C y se concentra en el fondo:
+ahí la solución semi-infinita no cumple la condición de flujo nulo, así que esa diferencia no
+depende ni de $\Delta z$ ni de $\Delta t$.
+
+![Orden de convergencia en el espacio y en el tiempo](./Laboratorio_3/figuras/lab03_suelo_convergencia.png)
+
+**Transiente del dominio finito.** Partiendo de $T = T_R$, como pide el enunciado, la diferencia
+con la solución exacta no viene de la discretización sino del estado inicial, que no es el
+periódico. Ese desajuste solo puede salir por la superficie y decae con el modo más lento del
+dominio, $\tau = 1/(\alpha (\pi / 2D)^2) = 11.0$ días; el valor medido entre los días 10 y 20 es
+11.07 días. Comparar con la solución exacta durante los primeros días mide sobre todo este
+transiente, no el error numérico.
+
+![Decaimiento del transiente del dominio finito](./Laboratorio_3/figuras/lab03_suelo_transiente.png)
