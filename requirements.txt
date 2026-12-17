@@ -10,3 +10,6 @@ scikit-learn
 numba
 tqdm
 ipywidgets
+
+# ICF280 - Taller de Modelamiento y Simulacion
+h5py
