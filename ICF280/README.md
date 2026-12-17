@@ -113,3 +113,78 @@ dominio, $\tau = 1/(\alpha (\pi / 2D)^2) = 11.0$ días; el valor medido entre lo
 transiente, no el error numérico.
 
 ![Decaimiento del transiente del dominio finito](./Laboratorio_3/figuras/lab03_suelo_transiente.png)
+
+---
+
+## Laboratorio 4 — Calle de Von Kármán en un perfil NACA 0012
+
+![Vorticidad detrás de un NACA 0012 a 12 grados y Re = 500](./Laboratorio_4/figuras/lab04_naca.gif)
+
+Flujo incompresible 2D alrededor de un perfil NACA 0012 a $Re = 500$, resuelto con el método de
+proyección de Chorin y elementos finitos P1/P1 en FEniCSx. La pregunta es cómo dependen del ángulo
+de ataque el número de Strouhal y las oscilaciones de $C_L$ y $C_D$. La corrida de producción es a
+$\alpha = 12^\circ$, apenas sobre el umbral de desprendimiento, y los casos $\alpha = 0$ y
+$\alpha = 20^\circ$ sirven para la verificación.
+
+| Archivo | Contenido |
+|---|---|
+| [`lab04_naca.ipynb`](./Laboratorio_4/lab04_naca.ipynb) | El modelo en cinco pasos (pregunta, sistema, escalas, resolución y condiciones), la corrida de producción y sus resultados |
+| [`lab04_verificacion.ipynb`](./Laboratorio_4/lab04_verificacion.ipynb) | Geometría, caso límite $\alpha = 0$, balance de masa, convergencia en $\Delta x$ y $\Delta t$, y comparación con la literatura a $20^\circ$ |
+| [`lab04_modelo.py`](./Laboratorio_4/lab04_modelo.py) | Geometría, malla (gmsh), espacios y condiciones de borde, en forma importable |
+| [`lab04_chorin.py`](./Laboratorio_4/lab04_chorin.py) | El solver: paso tentativo, Poisson de presión y proyección; se ejecuta con `mpirun` |
+| [`lab04_analisis.py`](./Laboratorio_4/lab04_analisis.py) | $St$ por dos caminos, tasa de crecimiento de la inestabilidad y veredicto de desprendimiento |
+| [`lab04_frames.py`](./Laboratorio_4/lab04_frames.py) | Campos de vorticidad a PNG, MP4 y GIF |
+| [`lab04_literatura.py`](./Laboratorio_4/lab04_literatura.py) | Datos digitalizados de Gupta et al. (2023) para la validación |
+| [`lab04_cola.py`](./Laboratorio_4/lab04_cola.py) | Cola para lanzar varias corridas en paralelo desde un notebook |
+
+La corrida de producción (58 000 pasos, $t = 60 c/U$) tarda unos 75 minutos en un núcleo. Las
+seis corridas de verificación, unos 45 minutos con tres en paralelo.
+
+![Geometría del canal y del perfil](./Laboratorio_4/figuras/lab04_geometria.png)
+
+![Malla graduada de 67 546 triángulos](./Laboratorio_4/figuras/lab04_malla.png)
+
+### Resultados a $12^\circ$
+
+| | Este modelo | Gupta et al. (2023) |
+|---|---|---|
+| $St$ (con la cuerda) | 0.655 | 0.62 (a $13^\circ$) |
+| $\overline{C_L}$ | 0.489 | 0.465 |
+| $\overline{C_D}$ | 0.230 | 0.225 |
+
+Los dos estimadores de $St$ (cruces por cero y FFT) concuerdan dentro del 1.1 %, y $C_D$ oscila a la
+misma frecuencia que $C_L$, como corresponde a un caso sin simetría. Como el perfil está apenas
+sobre el umbral de desprendimiento ($\alpha_1 \approx 11.6^\circ$), la inestabilidad crece despacio,
+como $e^{\sigma t}$ con $\sigma = 0.117$: es la fase lineal de una bifurcación de Hopf, que después
+satura en el ciclo límite. Por eso la corrida necesita llegar a $t = 60$.
+
+![Series de C_L y C_D, espectros y reparto del arrastre](./Laboratorio_4/figuras/lab04_coeficientes.png)
+
+### Verificación
+
+- **Caso límite $\alpha = 0$:** $\overline{C_L} = 1.6 \times 10^{-3}$ con estela estacionaria, y la
+  parte viscosa de $C_D$ da 0.115, contra 0.119 de la placa plana de Blasius.
+- **Balance de masa:** cierra dentro del 0.1 % a $\alpha = 0$ y del 0.7 % a $20^\circ$.
+- **Convergencia (a $20^\circ$):** de la malla gruesa a la fina, $St$, $\overline{C_L}$ y
+  $\overline{C_D}$ cambian entre 2.4 y 3.5 %, y al reducir el paso de tiempo a la cuarta parte
+  cambian entre 0.7 y 1.3 %. Las mallas no están del todo en el régimen asintótico, así que la
+  extrapolación de Richardson solo se aplica donde el orden observado es razonable.
+- **Comparación con la literatura a $20^\circ$:** $St$ queda dentro del 2 % y $\overline{C_D}$ un
+  7 % por encima, pero $\overline{C_L}$ queda un 18 % por encima. Esa diferencia no se debe a la
+  malla, porque $\overline{C_L}$ sube al refinar; las causas candidatas son el dominio (bloqueo de
+  5.7 % contra 0.4 %) y el elemento P1/P1, y no se aislaron.
+
+![Convergencia en el tamaño de celda y en el paso de tiempo](./Laboratorio_4/figuras/verif_convergencia.png)
+
+*Convergencia a $20^\circ$. Arriba, en el tamaño de celda en el ala $\ell_c$, con CFL 0.2; abajo,
+en el CFL (proporcional a $\Delta t$), con $\ell_c = 0.02 c$. La línea segmentada es la
+extrapolación de Richardson, que solo se muestra donde el orden observado está entre 0.5 y 4.*
+
+**Pendiente.** En dos corridas ($12^\circ$ y $0^\circ$), $C_L$ y $C_D$ dan un salto pequeño en un
+solo paso durante el transitorio (en $t \approx 4.6$ y $t \approx 3.5$). No hay reinicio ni
+cambio de paso de tiempo, y la serie sigue suave después; como cae en el tramo que el análisis
+descarta, no afecta los resultados, pero su causa no está identificada.
+
+**Referencia.** S. Gupta, J. Zhao, A. Sharma, A. Agrawal, K. Hourigan y M. C. Thompson (2023),
+*Two- and three-dimensional wake transitions of a NACA0012 airfoil*, J. Fluid Mech. **954**, A26,
+doi:[10.1017/jfm.2022.958](https://doi.org/10.1017/jfm.2022.958).
