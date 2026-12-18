@@ -1,8 +1,8 @@
 # ICF280 — Taller de Modelamiento y Simulación de Sistemas Complejos
 
 Laboratorios y proyectos del curso **ICF280 (Taller de Modelamiento y Simulación de Sistemas
-Complejos)**, segundo semestre de 2026. Cada unidad incluye el código, las figuras y una
-descripción del problema y de los resultados.
+Complejos)**. Cada unidad incluye el código, las figuras y una descripción del problema y de los
+resultados.
 
 **Dependencias:** `numpy`, `scipy`, `matplotlib`, `h5py` (ver `requirements.txt` en la raíz del
 repositorio). Las simulaciones de elementos finitos usan además
