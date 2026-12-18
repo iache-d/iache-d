@@ -301,3 +301,54 @@ J. Otero, L. A. Dontcheva, H. Johnston, R. A. Worthing, A. Kurganov, G. Petrova 
 (2004), *High-Rayleigh-number convection in a fluid-saturated porous layer*, J. Fluid Mech.
 **500**, 263–281.
 
+---
+
+## Proyecto Integrado 1 — Métodos para problemas de valor inicial
+
+| Cuaderno | Contenido |
+|---|---|
+| [`pi1_problema1_metodos_clasicos.ipynb`](./Proyecto_Integrado_1/pi1_problema1_metodos_clasicos.ipynb) | Euler, Heun y RK4: órdenes de convergencia y sensibilidad al paso en precisión simple y doble |
+| [`pi1_problema2_van_der_pol.ipynb`](./Proyecto_Integrado_1/pi1_problema2_van_der_pol.ipynb) | Oscilador de Van der Pol con los integradores de GSL, paso fijo contra paso adaptativo |
+
+### Problema 1: truncamiento contra redondeo
+
+Sobre $y' = (t - y)/2$, con $y(0) = 1$ y solución exacta conocida, los tres métodos muestran sus
+órdenes teóricos: al partir el paso por la mitad, el error se divide por 2, 4 y 16. Al seguir
+refinando con $h_k = 2^{-k}$, el error total se comporta como
+
+$$
+E(h) \approx C_T h^p + C_R \frac{\varepsilon}{h}
+$$
+
+con una rama de truncamiento, un mínimo y una rama de redondeo, ruidosa. Como el paso óptimo escala
+como $h^{*} \sim \varepsilon^{1/(p+1)}$, un método de orden alto llega antes a su piso: RK4 en doble
+precisión alcanza $2.2 \times 10^{-16}$ con unos 3 mil pasos, mientras Euler sigue bajando con
+$10^{8}$ pasos. En precisión simple el piso sube en un factor $\sim 5 \times 10^{8}$, y las tres
+regiones aparecen para los tres métodos.
+
+![Error final contra el paso en precisión simple y doble](./Proyecto_Integrado_1/figuras/fig3_sensibilidad.png)
+
+### Problema 2: lo que la tolerancia controla y lo que no
+
+El oscilador de Van der Pol, adimensionalizado, depende de un solo parámetro $\mu$. Con el
+`rk2` de GSL y paso fijo, las corridas con $h = 10^{-2}$ abortan: el control de error sigue activo
+aunque el paso esté fijo, y como no puede achicar el paso para cumplir la tolerancia de $10^{-8}$, se
+detiene. Desactivando ese control y midiendo el error contra una referencia (`rk8pd` adaptativo con
+$\varepsilon = 10^{-12}$, que coincide con dos integradores de SciPy dentro de $10^{-12}$), aparecen
+dos resultados:
+
+- El `rk2` de GSL converge con orden 3, no 2 ($p$ entre 2.99 y 3.07): es un par empotrado (2,3) que
+  avanza con la solución de tercer orden.
+- Con $h = 10^{-4}$ y $\mu = 1$, el error ($\sim 10^{-10}$) ya es redondeo acumulado sobre $10^{6}$
+  pasos, la misma rama del Problema 1.
+
+Con el driver adaptativo ninguna corrida falla y el paso inicial deja de importar. El intervalo de
+salida no cambia la integración, pero sí lo que se mide: con $\mu = 10$, muestrear cada 1.0 en vez de
+cada 0.1 subestima el máximo de la velocidad en un 10 %, porque los saltos rápidos duran $\sim 1/\mu$.
+Desde dos condiciones iniciales distintas, la órbita converge al mismo ciclo límite, con amplitudes
+que coinciden en cinco cifras.
+
+![Retratos de fase de Van der Pol para mu igual a 1 y 10, desde dos condiciones iniciales](./Proyecto_Integrado_1/figuras/fig4_retratos_fase.png)
+
+El integrador `gsl_evolve`, entregado por el curso, no se incluye: el Problema 2 se publica con sus
+salidas guardadas.
