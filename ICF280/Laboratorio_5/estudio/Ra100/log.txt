@@ -1,0 +1,72 @@
+Ra = 100, tolerancia 0.01, 6 procesos
+1. piloto con la malla sugerida
+  ... 1 corridas nuevas en 6 procesos
+  piloto                            8766 tri     67.7 s CPU  Nu 2.6500  
+   delta medido = 0.1887 (sugerencia de la correlación: 0.1453)
+2. verificación de la referencia (h/2, cfl/2) lanzada aparte
+3. referencia y primera ronda
+  ... 6 corridas nuevas en 6 procesos
+  referencia                       29136 tri    974.8 s CPU  Nu 2.6463  
+  ronda 1: n_capa -> 12            16524 tri    410.6 s CPU  Nu 2.6465  
+  ronda 1: alpha -> 2              26820 tri    932.7 s CPU  Nu 2.6466  
+  ronda 1: h2 -> 0.03              29136 tri    980.9 s CPU  Nu 2.6463  
+  ronda 1: f1 -> 1                 27144 tri    953.9 s CPU  Nu 2.6462  
+  ronda 1: f2 -> 2                 29136 tri    974.8 s CPU  Nu 2.6463  
+  ronda 1: w3 -> 0.2               29136 tri    974.8 s CPU  Nu 2.6463  
+  ronda 1: cfl -> 0.5              29136 tri    501.3 s CPU  Nu 2.6462  
+  piloto                         error 1.43e-03
+  referencia                     error 0.00e+00
+  ronda 1: n_capa -> 12          error 9.74e-05
+  ronda 1: alpha -> 2            error 1.17e-04
+  ronda 1: h2 -> 0.03            error 0.00e+00
+  ronda 1: f1 -> 1               error 2.63e-05
+  ronda 1: f2 -> 2               error 0.00e+00
+  ronda 1: w3 -> 0.2             error 0.00e+00
+  ronda 1: cfl -> 0.5            error 8.44e-06
+4. engrosamiento ávido
+  ... 1 corridas nuevas en 6 procesos
+  ronda 1: combinación             13368 tri    138.9 s CPU  Nu 2.6470  error 2.74e-04
+   ronda 1, aceptado: n_capa+alpha+h2+f1+f2+w3+cfl
+  ... 6 corridas nuevas en 6 procesos
+  ronda 2: n_capa -> 8              5972 tri     49.4 s CPU  Nu 2.6487  error 9.14e-04
+  ronda 2: alpha -> 3              11452 tri    144.3 s CPU  Nu 2.6490  error 1.02e-03
+  ronda 2: h2 -> 0.05              13382 tri    166.1 s CPU  Nu 2.6470  error 2.74e-04
+  ronda 2: f1 -> 0.75              12490 tri    161.5 s CPU  Nu 2.6470  error 2.86e-04
+  ronda 2: f2 -> 1                 12182 tri    150.2 s CPU  Nu 2.6475  error 4.76e-04
+  ronda 2: w3 -> 0.1               13368 tri    138.9 s CPU  Nu 2.6470  error 2.74e-04
+  ronda 2: cfl -> 1                13368 tri     88.5 s CPU  Nu 2.6469  error 2.42e-04
+  ... 1 corridas nuevas en 6 procesos
+  ronda 2: combinación              3986 tri     16.7 s CPU  Nu 2.6556  error 3.54e-03
+   ronda 2, aceptado: n_capa+alpha+h2+f1+f2+w3+cfl
+  ... 7 corridas nuevas en 6 procesos
+  ronda 3: n_capa -> 6              2280 tri     12.2 s CPU  Nu 2.6669  error 7.78e-03
+  ronda 3: alpha -> 4               3614 tri     20.2 s CPU  Nu 2.6679  error 8.18e-03
+  ronda 3: h2 -> 0.08               3924 tri     19.9 s CPU  Nu 2.6582  error 4.53e-03
+  ronda 3: f1 -> 0.5                3244 tri     17.9 s CPU  Nu 2.6559  error 3.63e-03
+  ronda 3: f2 -> 0.5                3640 tri     19.7 s CPU  Nu 2.6566  error 3.89e-03
+  ronda 3: w3 -> 0.05               3984 tri     18.3 s CPU  Nu 2.6556  error 3.53e-03
+  ronda 3: cfl -> 2                 3986 tri     17.0 s CPU  Nu 2.6556  error 3.54e-03
+  ... 1 corridas nuevas en 6 procesos
+  ronda 3: combinación              1432 tri      6.2 s CPU  Nu 2.7227  error 2.89e-02
+   ronda 3, aceptado: n_capa
+  ... 6 corridas nuevas en 6 procesos
+  ronda 4: n_capa -> 4              1036 tri      5.6 s CPU  Nu 2.7096  error 2.39e-02
+  ronda 4: alpha -> 4               2068 tri     10.6 s CPU  Nu 2.6954  error 1.86e-02
+  ronda 4: h2 -> 0.08               2280 tri     12.2 s CPU  Nu 2.6669  error 7.78e-03
+  ronda 4: f1 -> 0.5                1884 tri      9.3 s CPU  Nu 2.6703  error 9.10e-03
+  ronda 4: f2 -> 0.5                2104 tri     10.6 s CPU  Nu 2.6732  error 1.02e-02
+  ronda 4: w3 -> 0.05               2280 tri     11.2 s CPU  Nu 2.6669  error 7.78e-03
+  ronda 4: cfl -> 2                 2280 tri     10.2 s CPU  Nu 2.6669  error 7.78e-03
+  ... 1 corridas nuevas en 6 procesos
+  ronda 4: combinación              1884 tri      7.8 s CPU  Nu 2.6703  error 9.10e-03
+   ronda 4, aceptado: h2+f1+w3+cfl
+  ... 1 corridas nuevas en 6 procesos
+  ronda 5: h2 -> 0.12               1824 tri      7.8 s CPU  Nu 2.6907  error 1.68e-02
+5. esperando la verificación de la referencia
+  verificación (h/2, cfl/2)       115706 tri  14460.9 s CPU  Nu 2.6460  error 9.57e-05
+   la referencia difiere de la malla con h/2 en 9.57e-05 (tiene que ser bastante menor que tol = 0.01)
+
+malla elegida:
+  h = 0.03145 (delta/6), h' = 0.09434, h'' = 0.0943
+  cortes z1 = 0.0943 (0.50 delta), z2 = 0.2830 (1.50 delta), z3 = 0.3330
+  cfl = 2; 1884 triángulos, 7.8 s CPU (referencia 974.8 s), error 9.10e-03

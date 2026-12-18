@@ -188,3 +188,96 @@ descarta, no afecta los resultados, pero su causa no está identificada.
 **Referencia.** S. Gupta, J. Zhao, A. Sharma, A. Agrawal, K. Hourigan y M. C. Thompson (2023),
 *Two- and three-dimensional wake transitions of a NACA0012 airfoil*, J. Fluid Mech. **954**, A26,
 doi:[10.1017/jfm.2022.958](https://doi.org/10.1017/jfm.2022.958).
+
+---
+
+## Laboratorio 5 — Convección de Rayleigh–Bénard–Darcy
+
+![Temperatura en tres estados estacionarios a Ra = 300](./Laboratorio_5/figuras/campos_T_ra300.png)
+
+Convección térmica en un medio poroso calentado desde abajo, en un rectángulo de $2H \times H$ con
+paredes laterales impermeables y aisladas. El modelo es Darcy con la aproximación de Boussinesq,
+en forma adimensional:
+
+$$
+\vec{v} = -\nabla p + \Theta \hat{z}, \qquad \nabla \cdot \vec{v} = 0, \qquad
+\frac{\partial \Theta}{\partial t} - w + \vec{v} \cdot \nabla \Theta = \frac{1}{Ra} \nabla^2 \Theta
+$$
+
+con $\Theta$ la perturbación del perfil conductivo $1 - z$. Se resuelve con elementos finitos P1
+en FEniCSx (temperatura con Euler implícito y SUPG) sobre una malla de gmsh refinada en las capas
+límite según $Ra$.
+
+| Archivo | Contenido |
+|---|---|
+| [`rbd.py`](./Laboratorio_5/rbd.py) | El solver de Darcy y la verificación a $Ra = 100$ |
+| [`dominio.py`](./Laboratorio_5/dominio.py) | La malla, con refinamiento estático en tres zonas que depende de $Ra$ |
+| [`estudio_malla.py`](./Laboratorio_5/estudio_malla.py) | Búsqueda de la malla más barata con error bajo una tolerancia |
+| [`visualizar.py`](./Laboratorio_5/visualizar.py), [`cadena.py`](./Laboratorio_5/cadena.py) | Corridas desde ruido y continuación en $Ra$ (cada corrida parte del estado final de la anterior) |
+| [`brinkman.py`](./Laboratorio_5/brinkman.py) | Darcy–Brinkman, para imponer paredes adherentes (no-slip) |
+| [`balance.py`](./Laboratorio_5/balance.py) | Nu de pared y balance de varianza térmica, como posproceso de los campos |
+| [`figura_nu_ra.py`](./Laboratorio_5/figura_nu_ra.py), [`figura_balance.py`](./Laboratorio_5/figura_balance.py) | Las figuras de resultados, desde [`resultados/balance/`](./Laboratorio_5/resultados/balance) |
+| [`corridas/`](./Laboratorio_5/corridas) | Los scripts que lanzaron cada serie de simulaciones |
+
+Los campos de las simulaciones (unos 9 GB) no se incluyen; las figuras de resultados se regeneran
+desde los resúmenes de `resultados/balance/`.
+
+### Verificación y malla
+
+A $Ra = 100$, la tasa de crecimiento inicial de la perturbación es 0.293, contra 0.303 de la teoría
+lineal (3 %), y el Nusselt volumétrico (2.650) coincide con el de las paredes (2.649 y 2.647) al
+0.1 %. El estudio de malla busca la malla más barata con un error menor al 1 % respecto de una
+referencia, que a su vez está convergida (difiere en $10^{-4}$ de otra con la mitad del tamaño de
+celda). La malla elegida tiene 1 884 triángulos, es 125 veces más barata que la referencia y
+queda con un error de 0.9 %. La [figura del refinamiento](./Laboratorio_5/figuras/dominio_refinamiento.png)
+muestra las mallas para varios $Ra$.
+
+![Estudio de malla: costo contra error, y perfil cerca de la pared caliente](./Laboratorio_5/figuras/estudio_malla_Ra100.png)
+
+### Histéresis: varios estados para el mismo $Ra$
+
+El estado final depende de la historia. Continuando en $Ra$ desde un estado de un par de rollos, el
+sistema se mantiene en esa rama; partiendo de un estado con 3 pares de rollos, se mantiene en esa
+otra. Las dos ramas son estacionarias en un rango común, así que para un mismo $Ra$ coexisten dos
+estados con distinto transporte de calor: a $Ra = 300$, $Nu = 4.51$ con un par y $Nu = 4.96$ con 3
+pares. La rama de 3 pares es estacionaria entre $Ra = 150$ y 1000, es reversible (la subida y la
+bajada coinciden en 3 o 4 cifras) y pasa a oscilar entre 1000 y 1150.
+
+![Nu contra Ra: ramas de la histéresis sobre la literatura](./Laboratorio_5/figuras/nu_vs_ra_histeresis.png)
+
+La rama de 3 pares calza con la de Otero et al. (2004) dentro del 0.1 al 1 % entre $Ra = 150$ y
+700, incluido el Nusselt bajo de $Ra = 150$, que corresponde al arranque de esa rama. La rama de un
+par calza con Hewitt et al. (2012) en $Ra = 50$ y 300.
+
+### Balance de varianza térmica
+
+Multiplicando la ecuación de $\Theta$ por $\Theta$ e integrando se obtiene una segunda ley de
+conservación: la varianza la produce el flujo de calor convectivo $\mathcal{F}$ y la destruye la
+difusión $\Phi$, y en estado estacionario $\mathcal{F} = \Phi$. Medido en los campos guardados, el
+balance cierra al 0.05 % en $Ra = 50$ y entre 0.7 y 1.2 % en $Ra$ de 300 a 1000. El error crece con
+$Ra$ porque las capas límite se adelgazan.
+
+![Balance de varianza: producción, disipación y su diferencia](./Laboratorio_5/figuras/balance_varianza.png)
+
+![Disipación local de varianza en los tres estados a Ra = 300](./Laboratorio_5/figuras/campos_phi_ra300.png)
+
+### Paredes adherentes
+
+Darcy solo admite que la velocidad normal se anule en las paredes. Para imponer no deslizamiento se
+agrega el término de Brinkman,
+
+$$
+\vec{v} - Da \nabla^2 \vec{v} = -\nabla p + \Theta \hat{z},
+$$
+
+con $Da = 10^{-3}$. Con paredes deslizantes, Brinkman recupera Darcy (2.600 contra
+2.650 a $Ra = 100$), lo que verifica el código. Con paredes adherentes, la capa viscosa frena las
+plumas: el transporte de calor baja un 20 % a $Ra = 100$ y casi un 45 % a $Ra = 1200$.
+
+![Nu contra Ra con paredes deslizantes y adherentes](./Laboratorio_5/figuras/nu_vs_ra_paredes_informe.png)
+
+**Referencias.** D. R. Hewitt, J. A. Neufeld y J. R. Lister (2012), *Ultimate regime of high
+Rayleigh number convection in a porous medium*, Phys. Rev. Lett. **108**, 224503.
+J. Otero, L. A. Dontcheva, H. Johnston, R. A. Worthing, A. Kurganov, G. Petrova y C. R. Doering
+(2004), *High-Rayleigh-number convection in a fluid-saturated porous layer*, J. Fluid Mech.
+**500**, 263–281.
