@@ -424,3 +424,114 @@ adelanta la onda 0.1 h más que la capa, porque también recibe calor por los co
 1200 con paredes deslizantes y adherentes, el balance de varianza térmica y la comparación con
 Hewitt et al. (2012) y Otero et al. (2004). Su descripción está en la sección del Laboratorio 5,
 más arriba.
+
+---
+
+## Proyecto Integrado 4 — Convección bajo el hielo
+
+![Plumas de agua tibia bajo el hielo a Ra = 10^4, en t = 50 y t = 200](./Proyecto_Integrado_4/figuras/campo_plumas.png)
+
+En invierno, la radiación solar atraviesa el hielo de un lago y calienta el agua de abajo. Entre 0 y
+4 °C el agua más tibia es más densa, así que el agua que se calienta bajo el hielo se hunde en
+plumas. La pregunta es cuánto calor llega al hielo (el número de Nusselt) y cómo depende del número
+de Rayleigh $Ra$, de la intensidad de la radiación $\tilde\sigma$ y de la condición de pared
+(no-slip o free-slip), con $Pr = 10$. El modelo es Navier–Stokes con la aproximación de Boussinesq,
+con $z$ hacia abajo desde el hielo y la flotación cuadrática del agua cerca de su máximo de
+densidad:
+
+$$
+\nabla \cdot \vec{u} = 0, \qquad
+\frac{\partial \vec{u}}{\partial t} + (\vec{u} \cdot \nabla) \vec{u} = -\nabla p + \frac{Pr}{Ra} \nabla^2 \vec{u} - T^2 \hat{z}, \qquad
+\frac{\partial T}{\partial t} + \vec{u} \cdot \nabla T = \frac{1}{Ra} \left( \nabla^2 T - \tilde\sigma e^{-z} \right)
+$$
+
+donde $T$ vale 0 en el máximo de densidad (3.98 °C) y la fuente es la radiación absorbida, que decae
+con la profundidad. Se resuelve en FEniCSx con el método de proyección de Chorin, elementos de
+Taylor–Hood, SUPG para la temperatura y una malla graduada que se afina bajo el hielo.
+
+![Esquema del dominio y densidad del agua entre 0 y 8 °C](./Proyecto_Integrado_4/figuras/esquema_montaje.png)
+
+| Archivo | Contenido |
+|---|---|
+| [`hielo.py`](./Proyecto_Integrado_4/hielo.py) | El solver |
+| [`nusselt.py`](./Proyecto_Integrado_4/nusselt.py) | El estado conductivo-radiativo $T_s(z)$ y el cálculo de Nu en el hielo |
+| [`quiescente.py`](./Proyecto_Integrado_4/quiescente.py) | La ecuación del calor 1D con la fuente, referencia sin convección |
+| [`analisis_nu.py`](./Proyecto_Integrado_4/analisis_nu.py) | El análisis de Nu de cada corrida: series, promedios, volumen de control y balance de energía |
+| [`figuras_nu.py`](./Proyecto_Integrado_4/figuras_nu.py) | Las figuras de Nu, desde los resúmenes de [`datos/`](./Proyecto_Integrado_4/datos) |
+| [`figura_campo.py`](./Proyecto_Integrado_4/figura_campo.py) | La figura de los campos, desde dos capturas de ParaView |
+| [`figuras_laminas.py`](./Proyecto_Integrado_4/figuras_laminas.py), [`tramos.py`](./Proyecto_Integrado_4/tramos.py) | Figuras complementarias; necesitan las corridas completas, que no se incluyen |
+
+Las corridas completas ocupan unos 8 GB. En `datos/` van los resúmenes de las diez corridas del
+análisis (series de tiempo y perfiles horizontales, 10 MB), con los que `figuras_nu.py` regenera sus
+figuras.
+
+### Estado inicial y número de Nusselt
+
+Las corridas parten del estado conductivo-radiativo $T_s(z)$: conducción con la fuente hasta una
+profundidad $\delta$ y agua a la temperatura del fondo debajo. Nu es el flujo al hielo dividido por
+el de ese estado. $\tilde\sigma = 60$ sale de datos medidos bajo hielo (unos 50 W/m² de radiación,
+un largo de absorción de 2 m y una diferencia de 3 K entre el máximo de densidad y el fondo).
+
+Pero $T_s$ no es estacionario: la radiación absorbida bajo $\delta$ sigue calentando esa agua, y el
+flujo al hielo sube aunque no haya convección. Por eso la referencia es el Nusselt de conducción
+pura, $Nu_{1D}$, y el cociente $Nu/Nu_{1D}$ separa lo que agregan las plumas.
+
+![Estado conductivo-radiativo y Nusselt de conducción pura](./Proyecto_Integrado_4/figuras/ts_inicial.png)
+
+### Verificación
+
+- **Antes de que nazcan las plumas**, Nu sigue a la conducción 1D.
+- **Volumen de control:** el flujo al hielo calculado como radiación absorbida, menos lo que se
+  almacena, menos lo que sale por el fondo, coincide con el del gradiente en el hielo dentro del 1 al
+  8 % en los casos principales (16 % con $\tilde\sigma = 10$).
+- **Malla:** a $Ra = 10^4$, tres mallas distintas dan ⟨Nu⟩ entre 1.48 y 1.62. A $Ra = 2 \times 10^5$
+  la malla más gruesa da un 25 % más que la fina y todas terminan divergiendo, así que el estudio
+  llega hasta ese valor.
+
+### Resultados
+
+![Series de Nu en tres Ra, con la conducción pura de referencia](./Proyecto_Integrado_4/figuras/nu_series.png)
+
+No hay régimen estacionario estricto, porque la columna se sigue calentando. ⟨Nu⟩ se promedia en la
+meseta, hasta que el agua supera los 4 °C, el fondo contamina el dominio o la corrida diverge.
+
+| Caso | ⟨Nu⟩ | ⟨Nu₁D⟩ | ⟨Nu⟩/⟨Nu₁D⟩ |
+|---|---|---|---|
+| $Ra = 10^3$ | 1.81 | 2.32 | 0.78 |
+| $Ra = 10^4$ | 1.53 | 1.55 | 0.98 |
+| $Ra = 2 \times 10^5$ | 1.68 | 1.00 | 1.68 |
+| $Ra = 10^4$, free-slip | 3.58 | 1.48 | 2.42 |
+| $Ra = 10^4$, $\tilde\sigma = 10$ | 1.33 | 1.29 | 1.04 |
+
+- **Escalamiento.** ⟨Nu⟩ casi no cambia con $Ra$ (el ajuste da $Ra^{-0.01}$), pero la conducción pesa
+  cada vez menos: lo que agregan las plumas, $Nu/Nu_{1D}$, crece como $Ra^{0.15}$. Con tres valores
+  de $Ra$ el exponente es indicativo.
+- **Paredes.** Con free-slip el flujo llega hasta el hielo sin esfuerzo de pared y Nu es 2.4 veces el
+  de conducción; con no-slip queda casi sobre la conducción.
+- **Radiación débil.** Con $\tilde\sigma = 10$ la capa conductiva es 2.6 veces más gruesa y las
+  plumas casi no agregan transporte.
+
+![Nu contra Ra y el cociente con la conducción pura](./Proyecto_Integrado_4/figuras/escalamiento.png)
+
+### ¿Cuánto calor llega al hielo?
+
+El flujo convectivo medio es negativo bajo unos 0.2 a 0.5 largos de absorción: va hacia abajo. Las
+plumas se llevan el agua más tibia, que es la más densa, lejos del hielo. Con no-slip, al hielo llega
+entre un 16 y un 19 % de la radiación absorbida, y cerca de tres cuartos se almacenan en la columna.
+**En agua bajo 4 °C, la convección no le trae calor al hielo: lo hunde.**
+
+![Flujo convectivo medio y balance de la radiación absorbida](./Proyecto_Integrado_4/figuras/balance_flujo.png)
+
+### Inicio de las plumas
+
+Dos corridas largas con parámetros físicos completos (agua natural, con un largo de absorción de
+1 m, y agua pura, con 2 m) se comparan con la fórmula de inicio de Smith et al. La energía cinética
+crece varios órdenes de magnitud cuando nacen las plumas; en agua natural el inicio coincide con la
+predicción dentro del 4 %, y en agua pura llega un 15 % antes.
+
+![Energía cinética contra el tiempo y el inicio predicho por Smith et al.](./Proyecto_Integrado_4/figuras/inicio_smith.png)
+
+**Referencias.** Smith, Yan, Wagner, Pujara y Franck (2026), *Onset of Radiatively Driven
+Convection in Ice-Covered Freshwater Lakes*, arXiv:2610.42089 (preprint). Ulloa, Wüest y Bouffard
+(2018), *Mechanical energy budget and mixing efficiency for a radiatively heated
+ice-covered waterbody*, J. Fluid Mech. **852**, R1, doi:[10.1017/jfm.2018.587](https://doi.org/10.1017/jfm.2018.587).
