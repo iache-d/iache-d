@@ -352,3 +352,61 @@ que coinciden en cinco cifras.
 
 El integrador `gsl_evolve`, entregado por el curso, no se incluye: el Problema 2 se publica con sus
 salidas guardadas.
+
+---
+
+## Proyecto Integrado 2 — Onda térmica diaria bajo una inclusión conductora
+
+![Campo de temperatura a las 10.2 h, sin inclusión y con una inclusión 100 veces más conductora](./Proyecto_Integrado_2/Problema_2/figuras/campos_10h.png)
+
+¿Cómo cambian la amplitud y el desfase de la onda térmica diaria bajo una inclusión enterrada, al
+aumentar su conductividad? El suelo ocupa el primer metro y medio, con la superficie oscilando cada
+día y una inclusión cuadrada de 0.2 m cuyo techo está a 0.1 m de profundidad. La temperatura se
+registra en S1, 0.1 m bajo la inclusión, y en S2, a la misma profundidad pero a un costado:
+
+$$
+\rho c \frac{\partial T}{\partial t} = \nabla \cdot (k \nabla T), \qquad T(x, z = 0, t) = T_R + T_A \sin(\omega t)
+$$
+
+con $k = k_0$ en el suelo y $k = k_I$ en la inclusión, para $k_I/k_0 = 1$, 10 y 100. Se resuelve con
+elementos P1 en FEniCSx y Euler implícito.
+
+| Archivo | Contenido |
+|---|---|
+| [`pi2_calor.py`](./Proyecto_Integrado_2/pi2_calor.py) | El código común: parámetros, malla conforme con la inclusión, esquema, sondas, ajuste armónico y soluciones de referencia |
+| [`Modelo/pi2_modelo.ipynb`](./Proyecto_Integrado_2/Modelo/pi2_modelo.ipynb) | Construcción del modelo: supuestos, escalas y resolución |
+| [`Problema_1/pi2_problema1.ipynb`](./Proyecto_Integrado_2/Problema_1/pi2_problema1.ipynb) | Forma débil y verificación contra una solución exacta |
+| [`Problema_2/pi2_problema2.ipynb`](./Proyecto_Integrado_2/Problema_2/pi2_problema2.ipynb) | La inclusión: hipótesis, simulaciones, refinamientos y discusión |
+| [`Problema_2/campos_paraview.py`](./Proyecto_Integrado_2/Problema_2/campos_paraview.py) | Los campos de temperatura con ParaView |
+
+### Verificación
+
+Contra una solución exacta, el error es de orden 2 en $h$ y de orden 1 en $\Delta t$, como
+corresponde a P1 y Euler implícito. Los dos errores tienen signos opuestos y se cancelan en parte,
+así que refinar solo $\Delta t$ hace *crecer* el error total: separarlos fue lo que mostró que la
+implementación está bien. En el caso sin inclusión, la discretización cambia de forma calculable la
+atenuación y el retraso de la onda, y esa predicción coincide con la simulación dentro del 0.1 % y
+0.003 h.
+
+### Resultados
+
+La hipótesis se escribió antes de simular, usando como cota la inclusión reemplazada por una capa
+horizontal infinita, que tiene solución exacta.
+
+| $k_I/k_0$ | $A/T_A$ en S1 | $\tau$ en S1 | $A/T_A$ en S2 | $\tau$ en S2 |
+|---|---|---|---|---|
+| 1 | 0.083 | 9.3 h | 0.083 | 9.3 h |
+| 10 | 0.135 | 6.9 h | 0.090 | 9.4 h |
+| 100 | 0.151 | 6.4 h | 0.093 | 9.4 h |
+
+Bajo la inclusión, la oscilación diaria llega cerca de un 80 % más grande y casi 3 horas antes. El
+efecto se satura: con $k_I/k_0 = 10$ la longitud de penetración de la inclusión (0.51 m) ya supera
+su tamaño, la inclusión queda casi isoterma y más conductividad agrega poco. A un costado, a unas
+dos longitudes de penetración del suelo, el efecto casi desaparece. Con resolución fina, la mejor
+estimación para $k_I/k_0 = 100$ es $A/T_A = 0.151 \pm 0.001$ y $\tau = 6.49 \pm 0.03$ h.
+
+![Amplitud y retraso a lo largo del eje de la inclusión, comparados con la capa infinita](./Proyecto_Integrado_2/Problema_2/figuras/perfil_A_tau.png)
+
+La hipótesis se cumple en casi todo, con una excepción. La capa infinita resultó ser el caso más
+favorable para la amplitud, pero no del todo para el retraso: con $k_I/k_0 = 100$ la inclusión real
+adelanta la onda 0.1 h más que la capa, porque también recibe calor por los costados.
