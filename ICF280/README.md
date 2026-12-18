@@ -301,6 +301,10 @@ J. Otero, L. A. Dontcheva, H. Johnston, R. A. Worthing, A. Kurganov, G. Petrova 
 (2004), *High-Rayleigh-number convection in a fluid-saturated porous layer*, J. Fluid Mech.
 **500**, 263–281.
 
+El [Proyecto Integrado 3](#proyecto-integrado-3) se desarrolló sobre este mismo código: el estudio de
+Nu contra Ra con los dos tipos de pared, el balance de varianza y la comparación con la literatura
+son parte de ese proyecto.
+
 ---
 
 ## Proyecto Integrado 1 — Métodos para problemas de valor inicial
@@ -410,3 +414,13 @@ estimación para $k_I/k_0 = 100$ es $A/T_A = 0.151 \pm 0.001$ y $\tau = 6.49 \pm
 La hipótesis se cumple en casi todo, con una excepción. La capa infinita resultó ser el caso más
 favorable para la amplitud, pero no del todo para el retraso: con $k_I/k_0 = 100$ la inclusión real
 adelanta la onda 0.1 h más que la capa, porque también recibe calor por los costados.
+
+---
+
+## Proyecto Integrado 3
+
+**Convección de Rayleigh–Bénard–Darcy.** El código, las figuras y los resultados están en el
+[Laboratorio 5](./Laboratorio_5), que sirvió de base para este proyecto: Nu contra Ra entre 50 y
+1200 con paredes deslizantes y adherentes, el balance de varianza térmica y la comparación con
+Hewitt et al. (2012) y Otero et al. (2004). Su descripción está en la sección del Laboratorio 5,
+más arriba.
