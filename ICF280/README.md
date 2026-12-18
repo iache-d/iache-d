@@ -53,15 +53,34 @@ independientemente de lo que declare su metadata.
 
 ## Laboratorio 3 — Elementos finitos con FEniCSx: Poisson y onda térmica en el suelo
 
-Primeros problemas con elementos finitos, siempre contra una solución exacta para medir el error.
+La ecuación del calor, primero con diferencias finitas y después con elementos finitos, siempre
+contra una solución exacta para medir el error.
 
 | Archivo | Contenido |
 |---|---|
+| [`ftcs_calor.ipynb`](./Laboratorio_3/ftcs_calor.ipynb) | Conducción de calor en una losa con FTCS (diferencias finitas explícitas) |
 | [`lab03_poisson.py`](./Laboratorio_3/lab03_poisson.py) | Poisson en el cuadrado unitario con solución exacta cuadrática |
 | [`lab03_calor.py`](./Laboratorio_3/lab03_calor.py) | Esquema $\beta$ para la ecuación del calor, con cinco verificaciones de respuesta exacta conocida |
 | [`lab03_suelo.py`](./Laboratorio_3/lab03_suelo.py) | Onda térmica diaria en el suelo, con estudio de convergencia y del transiente |
 
 Cada script se ejecuta con `python <archivo>.py` y escribe sus figuras en `figuras/`.
+
+### FTCS para la ecuación del calor
+
+Una losa inicialmente fría cuyas dos caras se mantienen calientes, en variables adimensionales:
+
+$$
+\frac{\partial T}{\partial \tau} = \frac{\partial^2 T}{\partial X^2}, \qquad T(0, X) = 0, \qquad T(\tau, 0) = T(\tau, 1) = 1
+$$
+
+El método explícito FTCS solo es estable con $s = \Delta\tau / \Delta X^2 \le 1/2$, y el cuaderno
+justifica la malla desde ahí: con $s = 1/2$ el modo más corto de la malla deja de amortiguarse, y con
+$s = 1/6$ se anula el término principal del error de truncamiento. Contra la solución exacta en
+serie, el error es de orden 2 incluso con $s = 1/6$, porque la discontinuidad inicial entre las caras
+y el interior limita el orden; partiendo de un perfil suave, ese mismo $s$ da orden 4. El costo crece
+como $N^3$, que es lo que motiva el esquema implícito de `lab03_calor.py`.
+
+![Perfiles de temperatura con FTCS y su error contra la solución exacta](./Laboratorio_3/figuras/ftcs_error.png)
 
 ### Poisson con solución exacta
 
@@ -281,3 +300,4 @@ Rayleigh number convection in a porous medium*, Phys. Rev. Lett. **108**, 224503
 J. Otero, L. A. Dontcheva, H. Johnston, R. A. Worthing, A. Kurganov, G. Petrova y C. R. Doering
 (2004), *High-Rayleigh-number convection in a fluid-saturated porous layer*, J. Fluid Mech.
 **500**, 263–281.
+
