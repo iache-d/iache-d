@@ -13,3 +13,7 @@ ipywidgets
 
 # ICF280 - Taller de Modelamiento y Simulacion
 h5py
+
+# ICF210 - Instrumentacion en Astroingenieria
+astropy
+photutils<4
