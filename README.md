@@ -129,7 +129,7 @@ My work aims to:
 - Evaluate HTS coils as magnetic shielding to deflect ion flux.
 - Estimate the resulting impact on thruster lifetime.
 
-🪧 Presented as a poster at the **XXV Chilean Physics Symposium (SOCHIFI 2026)**, Santiago,
+🪧 Presented as a poster at the **XXV Simposio Chileno de Física (SOCHIFI 2026)**, Santiago,
 November 2026 · [see poster](https://github.com/iache-d/AF-MPD/tree/main/Poster)
 
 📂 Repository: [**AF-MPD**](https://github.com/iache-d/AF-MPD) *(active development)*
