@@ -6,10 +6,10 @@ incluye los scripts, las figuras y una descripción del método y de los resulta
 > ⚠️ **Sobre los datos:** las imágenes FITS de la Tarea 2 **no están incluidas** en el repositorio
 > por su tamaño. Los scripts que las leen se publican como referencia del método de análisis; la
 > tabla de fotometría y las figuras que producen sí están incluidas. `plan_10marzo.py` no usa
-> imágenes y se ejecuta tal cual.
+> imágenes y se ejecuta tal cual. La Tarea 3 sí incluye la foto que analiza.
 
-**Dependencias:** `numpy`, `matplotlib`, `astropy` y `photutils` (ver `requirements.txt` en la raíz
-del repositorio).
+**Dependencias:** `numpy`, `scipy`, `matplotlib`, `pillow`, `astropy` y `photutils` (ver
+`requirements.txt` en la raíz del repositorio).
 
 ---
 
@@ -68,3 +68,43 @@ sirven para comparar las estrellas entre sí. Tampoco se tomaron *flats*, y por 
 se ven sombras circulares de polvo; una estrella que cae sobre una de ellas aparece más débil de lo que
 es. Los filtros se alinean en pasos de 4 píxeles: afinar el alineado a 1 píxel cambia las magnitudes a lo
 más en 0.01 en las diez estrellas más brillantes y hasta en 0.16 en las demás.
+
+---
+
+## Tarea 3 — Espectrógrafo de rendija con red de difracción
+
+**Autores:** Ignacio Díaz · Flavia Pedraza
+
+Construcción y calibración de un espectrógrafo de bajo costo: un tubo de cartón de 17.7 cm con una
+rendija de 1.18 mm en un extremo, una red de transmisión de 1000 líneas/mm en el otro y la cámara de un
+teléfono como detector. Con incidencia normal, la red desvía cada longitud de onda en un ángulo distinto,
+
+$$
+d \sin\theta = m \lambda
+$$
+
+y en primer orden ($m = 1$) la relación entre píxel y longitud de onda es casi lineal, así que basta con
+unas pocas líneas conocidas para calibrar la imagen.
+
+| Archivo | Contenido |
+|---|---|
+| [`perfil_hg.py`](./Tarea_3/perfil_hg.py) | Perfil del espectro de mercurio, ajuste de las líneas y calibración |
+| [`datos/hg2.jpg`](./Tarea_3/datos/hg2.jpg) | Foto del espectro de mercurio que analiza el script |
+
+### Resultados
+
+![Perfil del espectro de mercurio con las cuatro líneas de calibración](./Tarea_3/figuras/perfil_hg.png)
+
+- **Calibración:** las cuatro líneas del mercurio (404.7, 435.8, 546.1 y 577/579 nm) dan una dispersión de
+  0.738 nm/px en una imagen de 1600 px de ancho, con residuos rms de 1.3 nm.
+- **Resolución:** las líneas tienen un ancho a media altura de 6 a 10 nm, es decir, $R = \lambda / \Delta\lambda$
+  entre 45 y 63. El ancho de la rendija por sí solo daría entre 5.4 y 6.1 nm; el resto se atribuye al
+  desenfoque y a las aberraciones de la cámara. Por eso el doblete amarillo, separado en 2.1 nm, aparece
+  como una sola línea.
+- **La relación no es exactamente lineal:** los residuos siguen el patrón −, +, +, − en vez de repartirse
+  al azar. Un término cuadrático los baja a 0.11 nm, pero con cuatro puntos y tres parámetros ese valor no
+  mide el error real de la calibración.
+
+**Limitaciones.** El teléfono se sostuvo a mano y en modo automático, de modo que la calibración solo vale
+para esta foto y las intensidades relativas no son confiables. No se tomaron imágenes con la fuente
+apagada, por lo que el fondo se estima en la misma imagen.
